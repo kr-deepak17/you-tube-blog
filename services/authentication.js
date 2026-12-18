@@ -1,25 +1,26 @@
-const JWT=require("jsonwebtoken");
+const JWT = require("jsonwebtoken");
 
-const secret="$uperMan@123";
+const secret = process.env.JWT_SECRET || "$uperMan@123";
 
-function createTokenForUser(user){
-    const payload={
-        _id:user.id,
+function createTokenForUser(user) {
+    const payload = {
+        _id: user._id ? user._id.toString() : user.id,
         fullName: user.fullName,
-        email:user.email,
-        profileImageURL:user.profileImageUrl,
-        role:user.role,
-
-    }
-    const token=JWT.sign(payload,secret);
+        email: user.email,
+        profileImageURL: user.profileImageUrl || "/images/default.png",
+        bio: user.bio || "",
+        role: user.role || "USER",
+    };
+    const token = JWT.sign(payload, secret, { expiresIn: "7d" });
     return token;
 }
 
-function validateToken(token){
-    const payload=JWT.verify(token,secret);
+function validateToken(token) {
+    const payload = JWT.verify(token, secret);
     return payload;
 }
 
-module.exports={
-    validateToken,createTokenForUser,
-}
+module.exports = {
+    validateToken,
+    createTokenForUser,
+};
