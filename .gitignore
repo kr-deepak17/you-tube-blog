@@ -1,0 +1,17 @@
+# Environment & secrets
+.env
+.env.*
+
+# Dependencies
+node_modules/
+node_modules*/
+
+# OS & misc junk
+.DS_Store
+*.zip
+7777;
+8001;
+
+# Uploaded user media
+public/images/uploads/*
+!public/images/uploads/.gitkeep
