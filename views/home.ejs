@@ -1,34 +1,430 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('./partials/head') %>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Homepage</title>
+  <%- include('./partials/head') %>
 </head>
 <body>
-    <%- include('./partials/nav') %>
-        <div class="container mt-3 row row-cols-4">
-            <% blogs.forEach(blog => { %>
-                <div class="col">
+  <%- include('./partials/nav') %>
 
-
-                <section class="card col" style="max-width: 320px">
-                <img src="<%= blog.coverImageURL %>" class="card-img-top">
-                <div class="card-body">
-                    <h4 class="card-title"> <%= blog.title %></h4>
-                   
-                    <a href="/blog/<%=blog._id  %>" class="btn-solid theme-primary">View</a>
-                </div>
-                </section>
-                </div>
-             
-            <% }) %>
-
-
+  <main>
+    <!-- Hero Showcase (Slate Editorial Layout + 3D Stage) -->
+    <section class="hero">
+      <div class="hero-ambient" aria-hidden="true">
+        <div class="hero-orb hero-orb-1" id="heroOrb1"></div>
+        <div class="hero-orb hero-orb-2" id="heroOrb2"></div>
+      </div>
+      <div class="container">
+        <div class="hero-top">
+          <span class="hero-kicker">
+            <span class="hero-kicker-dot"></span>
+            Independent stories · Updated daily
+          </span>
+          <h1 class="hero-title">
+            Write bolder.<br>
+            Read <span class="highlight-word">deeper</span>. Stay curious.
+          </h1>
+          <div class="hero-row">
+            <div class="hero-cta-group">
+              <a href="<%= locals.user ? '/blog/add-new' : '/user/signup' %>" class="btn btn-primary btn-lg btn-magnetic">
+                Start writing free
+              </a>
+              <a href="#feed" class="btn btn-secondary btn-lg btn-magnetic">Explore stories</a>
+              <button type="button" class="btn btn-ghost" data-open-search>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                Quick find <span class="kbd">⌘K</span>
+              </button>
+            </div>
+            <div class="hero-stats">
+              <div class="hero-stat">
+                <strong><%= stats.totalStories %></strong>
+                Stories live
+              </div>
+              <div class="hero-stat">
+                <strong><%= stats.authorsCount %></strong>
+                Writers
+              </div>
+              <div class="hero-stat">
+                <strong><%= categories.length %></strong>
+                Topics
+              </div>
+            </div>
+          </div>
         </div>
 
+        <!-- Fanned 3D Interactive Story Deck -->
+        <%
+          const deckCenter = showcaseBlogs[0] || null;
+          const deckLeft = showcaseBlogs[1] || null;
+          const deckRight = showcaseBlogs[2] || null;
+        %>
+        <div class="story-deck-wrapper" id="storyDeckWrapper">
+          <div class="story-deck" id="storyDeck">
+            <!-- Left 3D Deck Card -->
+            <% if (deckLeft) { %>
+              <a href="/blog/<%= deckLeft._id %>" class="story-frame story-frame-side left" data-deck-card="left">
+                <% if (safeCoverImage(deckLeft.coverImageURL)) { %>
+                  <img src="<%= safeCoverImage(deckLeft.coverImageURL) %>" alt="<%= deckLeft.title %>" onerror="this.style.display='none'">
+                <% } else { %>
+                  <div class="cover-fallback"><span class="cover-fallback-label"><%= deckLeft.category || 'STORY' %></span></div>
+                <% } %>
+                <div class="card-glare"></div>
+                <div class="story-frame-overlay">
+                  <div>
+                    <div class="story-bars"><span class="filled"></span><span class="filled"></span><span></span><span></span></div>
+                    <span class="story-frame-badge"><%= deckLeft.category || 'Featured' %></span>
+                  </div>
+                  <div>
+                    <h3 class="story-frame-headline"><%= deckLeft.title %></h3>
+                    <div class="story-frame-footer">
+                      <span class="story-author-mini">
+                        <img src="<%= safeAvatar(deckLeft.createdBy && deckLeft.createdBy.profileImageUrl) %>" alt="" onerror="this.src='/images/default.png'">
+                        <%= deckLeft.createdBy ? deckLeft.createdBy.fullName : 'Blogify Writer' %>
+                      </span>
+                      <span><%= deckLeft.readingTime || calculateReadingTime(deckLeft.body) %>m</span>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            <% } else { %>
+              <a href="/blog/add-new" class="story-frame story-frame-side left" data-deck-card="left">
+                <div class="showcase-art showcase-art-left">
+                  <div style="position:relative;z-index:2;">
+                    <div class="story-bars"><span class="filled" style="background:#0e2a29;"></span><span style="background:rgba(14,42,41,0.2);"></span><span style="background:rgba(14,42,41,0.2);"></span><span style="background:rgba(14,42,41,0.2);"></span></div>
+                    <span class="story-frame-badge" style="background:#0e2a29;color:#e4ff3f;">Studio</span>
+                  </div>
+                  <div class="showcase-mock-ui light">
+                    <div style="font-weight:800;font-size:.86rem;">Markdown + Live Preview</div>
+                    <div class="showcase-mock-lines"><span></span><span></span><span></span></div>
+                  </div>
+                  <div style="position:relative;z-index:2;">
+                    <h3 class="story-frame-headline" style="color:#0e2a29;">Draft your first sharp essay today.</h3>
+                    <div class="story-frame-footer" style="color:rgba(14,42,41,0.78);"><span>Open studio →</span><span>01</span></div>
+                  </div>
+                </div>
+                <div class="card-glare"></div>
+              </a>
+            <% } %>
 
-    <%- include('./partials/scripts') %>
+            <!-- Center Hero 3D Story Frame -->
+            <% if (deckCenter) { %>
+              <a href="/blog/<%= deckCenter._id %>" class="story-frame story-frame-center" data-deck-card="center">
+                <% if (safeCoverImage(deckCenter.coverImageURL)) { %>
+                  <img src="<%= safeCoverImage(deckCenter.coverImageURL) %>" alt="<%= deckCenter.title %>" onerror="this.style.display='none'">
+                <% } else { %>
+                  <div class="cover-fallback"><span class="cover-fallback-label"><%= deckCenter.category || 'FEATURED' %></span></div>
+                <% } %>
+                <div class="card-glare"></div>
+                <div class="story-frame-overlay">
+                  <div>
+                    <div class="story-bars"><span class="filled"></span><span class="filled"></span><span class="filled"></span><span></span></div>
+                    <span class="story-frame-badge">Top read · <%= deckCenter.category || 'Editorial' %></span>
+                    <h2 class="story-frame-headline"><%= deckCenter.title %></h2>
+                  </div>
+                  <div class="story-frame-footer">
+                    <span class="story-author-mini">
+                      <img src="<%= safeAvatar(deckCenter.createdBy && deckCenter.createdBy.profileImageUrl) %>" alt="" onerror="this.src='/images/default.png'">
+                      <%= deckCenter.createdBy ? deckCenter.createdBy.fullName : 'Blogify Writer' %>
+                    </span>
+                    <span><%= (deckCenter.views || 0) %> reads · <%= deckCenter.readingTime || calculateReadingTime(deckCenter.body) %> min</span>
+                  </div>
+                </div>
+              </a>
+            <% } else { %>
+              <a href="/blog/add-new" class="story-frame story-frame-center" data-deck-card="center">
+                <div class="showcase-art showcase-art-center">
+                  <div style="position:relative;z-index:2;">
+                    <div class="story-bars"><span class="filled"></span><span class="filled"></span><span class="filled"></span><span></span></div>
+                    <span class="story-frame-badge">Clean Slate</span>
+                    <h2 class="story-frame-headline" style="color:var(--accent-highlight);margin-top:16px;">Publish something unforgettable.</h2>
+                  </div>
+                  <div class="showcase-mock-ui">
+                    <div style="display:flex;align-items:center;justify-content:space-between;font-size:.78rem;opacity:.85;">
+                      <span>● Ready to write</span>
+                      <span>⌘K Search</span>
+                    </div>
+                    <div class="showcase-mock-lines" style="color:#ffffff;"><span></span><span></span><span></span></div>
+                  </div>
+                  <div class="story-frame-footer" style="position:relative;z-index:2;">
+                    <span>Launch your first story →</span>
+                    <span style="color:var(--accent-highlight);font-weight:800;">LIVE</span>
+                  </div>
+                </div>
+                <div class="card-glare"></div>
+              </a>
+            <% } %>
+
+            <!-- Right 3D Deck Card -->
+            <% if (deckRight) { %>
+              <a href="/blog/<%= deckRight._id %>" class="story-frame story-frame-side right" data-deck-card="right">
+                <% if (safeCoverImage(deckRight.coverImageURL)) { %>
+                  <img src="<%= safeCoverImage(deckRight.coverImageURL) %>" alt="<%= deckRight.title %>" onerror="this.style.display='none'">
+                <% } else { %>
+                  <div class="cover-fallback"><span class="cover-fallback-label"><%= deckRight.category || 'CULTURE' %></span></div>
+                <% } %>
+                <div class="card-glare"></div>
+                <div class="story-frame-overlay">
+                  <div>
+                    <div class="story-bars"><span class="filled"></span><span class="filled"></span><span></span><span></span></div>
+                    <span class="story-frame-badge"><%= deckRight.category || 'Trending' %></span>
+                  </div>
+                  <div>
+                    <h3 class="story-frame-headline"><%= deckRight.title %></h3>
+                    <div class="story-frame-footer">
+                      <span class="story-author-mini">
+                        <img src="<%= safeAvatar(deckRight.createdBy && deckRight.createdBy.profileImageUrl) %>" alt="" onerror="this.src='/images/default.png'">
+                        <%= deckRight.createdBy ? deckRight.createdBy.fullName : 'Blogify Writer' %>
+                      </span>
+                      <span><%= deckRight.readingTime || calculateReadingTime(deckRight.body) %>m</span>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            <% } else { %>
+              <a href="/authors" class="story-frame story-frame-side right" data-deck-card="right">
+                <div class="showcase-art showcase-art-right">
+                  <div style="position:relative;z-index:2;">
+                    <div class="story-bars"><span class="filled" style="background:#0e2a29;"></span><span class="filled" style="background:#0e2a29;"></span><span style="background:rgba(14,42,41,0.14);"></span><span style="background:rgba(14,42,41,0.14);"></span></div>
+                    <span class="story-frame-badge" style="background:var(--accent);color:#0e2a29;">Voices</span>
+                  </div>
+                  <div class="showcase-big-num">00<span style="color:var(--accent);">.</span></div>
+                  <div style="position:relative;z-index:2;">
+                    <h3 class="story-frame-headline" style="color:#0e2a29;">Your stories will take center stage here.</h3>
+                    <div class="story-frame-footer" style="color:var(--ink-muted);"><span>Browse authors →</span><span>03</span></div>
+                  </div>
+                </div>
+                <div class="card-glare"></div>
+              </a>
+            <% } %>
+          </div>
+
+          <!-- Floating Live Reading-Room Style Bar (Slate Signature Control!) -->
+          <div class="floating-style-bar" aria-label="Live theme and typography customizer">
+            <div class="floating-style-copy">
+              <strong>Style</strong> your reading room
+            </div>
+            <div class="style-controls">
+              <div class="swatch-group" role="group" aria-label="Accent color">
+                <button type="button" class="swatch-btn swatch-emerald active" data-set-accent="emerald" title="Emerald & Volt"></button>
+                <button type="button" class="swatch-btn swatch-cobalt" data-set-accent="cobalt" title="Cobalt & Sky"></button>
+                <button type="button" class="swatch-btn swatch-coral" data-set-accent="coral" title="Coral & Amber"></button>
+                <button type="button" class="swatch-btn swatch-ink" data-set-accent="ink" title="Architectural Ink"></button>
+              </div>
+              <div class="font-toggle" role="group" aria-label="Typography style">
+                <button type="button" class="font-toggle-btn active" data-set-font="sans" title="Geometric Grotesk">Tt</button>
+                <button type="button" class="font-toggle-btn" data-set-font="serif" title="Editorial Serif">Aa</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Discovery Feed Section -->
+    <section class="feed-section" id="feed">
+      <div class="container">
+        <div class="feed-header">
+          <div>
+            <h2 class="section-heading">
+              <% if (q) { %>Results for “<%= q %>”<% } else if (activeTag) { %>#<%= activeTag %><% } else if (activeCategory !== 'All') { %><%= activeCategory %> stories<% } else { %>Latest stories<% } %>
+            </h2>
+            <p class="section-subtitle">
+              <%= blogs.length %> published <%= blogs.length === 1 ? 'article' : 'articles' %> · Fresh ideas, tutorials, and field notes.
+            </p>
+          </div>
+
+          <form action="/#feed" method="get" class="feed-controls">
+            <% if (activeCategory !== 'All') { %>
+              <input type="hidden" name="category" value="<%= activeCategory %>">
+            <% } %>
+            <% if (activeTag) { %>
+              <input type="hidden" name="tag" value="<%= activeTag %>">
+            <% } %>
+            <div class="search-inline">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" name="q" value="<%= q %>" placeholder="Filter stories…">
+              <% if (q) { %>
+                <a href="/<%= activeCategory !== 'All' ? '?category=' + encodeURIComponent(activeCategory) : '' %>#feed" class="search-clear" title="Clear search">&times;</a>
+              <% } %>
+            </div>
+            <select name="sort" class="sort-select" onchange="this.form.submit()" aria-label="Sort stories">
+              <option value="latest" <%= sort === 'latest' ? 'selected' : '' %>>Latest</option>
+              <option value="popular" <%= sort === 'popular' ? 'selected' : '' %>>Most read</option>
+              <option value="liked" <%= sort === 'liked' ? 'selected' : '' %>>Most liked</option>
+            </select>
+          </form>
+        </div>
+
+        <!-- Category Filter Strip -->
+        <div class="category-strip">
+          <a href="/?sort=<%= sort %>#feed" class="cat-pill <%= activeCategory === 'All' && !activeTag ? 'active' : '' %>">All topics</a>
+          <% categories.forEach(cat => { %>
+            <a href="/?category=<%= encodeURIComponent(cat) %>&sort=<%= sort %><%= q ? '&q=' + encodeURIComponent(q) : '' %>#feed" class="cat-pill <%= activeCategory === cat ? 'active' : '' %>">
+              <%= cat %>
+            </a>
+          <% }) %>
+        </div>
+
+        <% if (trendingTags && trendingTags.length > 0) { %>
+          <div class="tag-cloud">
+            <span class="tag-cloud-label">Trending</span>
+            <% trendingTags.forEach(tag => { %>
+              <a href="/?tag=<%= encodeURIComponent(tag) %>#feed" class="tag-chip <%= activeTag === tag ? 'active' : '' %>">#<%= tag %></a>
+            <% }) %>
+          </div>
+        <% } %>
+
+        <% if (q || activeCategory !== 'All' || activeTag) { %>
+          <div class="active-filter-banner">
+            <span>
+              Showing filtered stories
+              <% if (activeCategory !== 'All') { %> in <strong><%= activeCategory %></strong><% } %>
+              <% if (activeTag) { %> tagged <strong>#<%= activeTag %></strong><% } %>
+              <% if (q) { %> matching <strong>“<%= q %>”</strong><% } %>
+            </span>
+            <a href="/#feed" class="btn btn-secondary btn-sm">Clear filters</a>
+          </div>
+        <% } %>
+
+        <% if (blogs.length === 0) { %>
+          <div class="empty-state">
+            <div class="empty-state-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <h3>No stories matched just yet</h3>
+            <p>Try clearing your filters or be the first writer to publish a story on this topic.</p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              <a href="/#feed" class="btn btn-secondary">View all stories</a>
+              <a href="/blog/add-new" class="btn btn-primary">Write a story</a>
+            </div>
+          </div>
+        <% } else { %>
+          <%
+            const leadBlog = (!q && activeCategory === 'All' && !activeTag && blogs.length > 0) ? blogs[0] : null;
+            const gridBlogs = leadBlog ? blogs.slice(1) : blogs;
+          %>
+
+          <% if (leadBlog) { %>
+            <article class="lead-card">
+              <a href="/blog/<%= leadBlog._id %>" class="lead-card-media">
+                <% if (safeCoverImage(leadBlog.coverImageURL)) { %>
+                  <img src="<%= safeCoverImage(leadBlog.coverImageURL) %>" alt="<%= leadBlog.title %>" loading="lazy">
+                <% } else { %>
+                  <div class="cover-fallback"><span class="cover-fallback-label"><%= leadBlog.category || 'FEATURED' %></span></div>
+                <% } %>
+              </a>
+              <div class="lead-card-body">
+                <div>
+                  <div class="card-badge-row">
+                    <span class="badge-cat badge-accent">Featured</span>
+                    <span class="badge-cat"><%= leadBlog.category || 'Lifestyle' %></span>
+                    <span style="font-size:.82rem;color:var(--ink-muted);"><%= leadBlog.readingTime || calculateReadingTime(leadBlog.body) %> min read</span>
+                  </div>
+                  <h3 class="lead-card-title">
+                    <a href="/blog/<%= leadBlog._id %>"><%= leadBlog.title %></a>
+                  </h3>
+                  <p class="lead-card-excerpt"><%= leadBlog.excerpt || generateExcerpt(leadBlog.body, 190) %></p>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--border);">
+                    <a href="<%= leadBlog.createdBy ? '/user/' + leadBlog.createdBy._id : '#' %>" class="author-chip">
+                    <img src="<%= safeAvatar(leadBlog.createdBy && leadBlog.createdBy.profileImageUrl) %>" alt="" onerror="this.src='/images/default.png'">
+                    <div>
+                      <span style="display:block;font-weight:700;"><%= leadBlog.createdBy ? leadBlog.createdBy.fullName : 'Unknown Author' %></span>
+                      <span style="display:block;font-size:.76rem;color:var(--ink-muted);font-weight:500;"><%= formatDate(leadBlog.createdAt) %></span>
+                    </div>
+                  </a>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <span class="counter-item" style="font-size:.84rem;color:var(--ink-muted);font-weight:600;">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                      <%= leadBlog.likes ? leadBlog.likes.length : 0 %>
+                    </span>
+                    <button type="button" class="btn btn-secondary btn-sm <%= bookmarkedSet.has(leadBlog._id.toString()) ? 'active' : '' %>" data-bookmark-blog="<%= leadBlog._id %>" aria-label="Save story">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                      Save
+                    </button>
+                    <a href="/blog/<%= leadBlog._id %>" class="btn btn-primary btn-sm">Read story →</a>
+                  </div>
+                </div>
+              </div>
+            </article>
+          <% } %>
+
+          <div class="blog-grid">
+            <% gridBlogs.forEach(blog => {
+              const bId = blog._id.toString();
+              const isSaved = bookmarkedSet.has(bId);
+              const likeCount = blog.likes ? blog.likes.length : 0;
+              const cCount = commentCounts.get(bId) || 0;
+            %>
+              <article class="blog-card">
+                <a href="/blog/<%= blog._id %>" class="card-media">
+                  <% if (safeCoverImage(blog.coverImageURL)) { %>
+                    <img src="<%= safeCoverImage(blog.coverImageURL) %>" alt="<%= blog.title %>" loading="lazy">
+                  <% } else { %>
+                    <div class="cover-fallback"><span class="cover-fallback-label"><%= (blog.category || 'STORY').toUpperCase() %></span></div>
+                  <% } %>
+                  <span class="card-media-badge"><%= blog.category || 'Lifestyle' %></span>
+                  <button type="button" class="card-save-btn <%= isSaved ? 'active' : '' %>" data-bookmark-blog="<%= blog._id %>" aria-label="<%= isSaved ? 'Remove bookmark' : 'Save story' %>">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="<%= isSaved ? 'currentColor' : 'none' %>" stroke="currentColor" stroke-width="2.2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                  </button>
+                </a>
+
+                <div class="card-body">
+                  <div class="card-meta-top">
+                    <span><%= timeAgo(blog.createdAt) %></span>
+                    <span>·</span>
+                    <span><%= blog.readingTime || calculateReadingTime(blog.body) %> min read</span>
+                    <% if (blog.views) { %>
+                      <span>·</span>
+                      <span><%= blog.views %> views</span>
+                    <% } %>
+                  </div>
+
+                  <h3 class="card-title">
+                    <a href="/blog/<%= blog._id %>"><%= blog.title %></a>
+                  </h3>
+                  <p class="card-excerpt"><%= blog.excerpt || generateExcerpt(blog.body, 128) %></p>
+
+                  <div class="card-footer">
+                    <a href="<%= blog.createdBy ? '/user/' + blog.createdBy._id : '#' %>" class="author-chip">
+                      <img src="<%= safeAvatar(blog.createdBy && blog.createdBy.profileImageUrl) %>" alt="" onerror="this.src='/images/default.png'">
+                      <span><%= blog.createdBy ? blog.createdBy.fullName : 'Unknown Author' %></span>
+                    </a>
+                    <div class="card-counters">
+                      <span class="counter-item" title="Likes">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        <%= likeCount %>
+                      </span>
+                      <span class="counter-item" title="Comments">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        <%= cCount %>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </section>
+
+    <!-- Editorial Callout Banner -->
+    <div class="container">
+      <section class="editorial-cta">
+        <div>
+          <h2 class="cta-title">Have a story worth slowing down for?</h2>
+          <p class="cta-copy">Write with Markdown, live preview, custom covers, tags, and instant publishing — built for writers who care about craft.</p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:1;">
+          <a href="<%= locals.user ? '/blog/add-new' : '/user/signup' %>" class="btn btn-accent btn-lg">Open Writing Studio</a>
+          <a href="/authors" class="btn btn-secondary btn-lg" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.22);">Meet authors</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <%- include('./partials/footer') %>
+  <%- include('./partials/scripts') %>
 </body>
 </html>

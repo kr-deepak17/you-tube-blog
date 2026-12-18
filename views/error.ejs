@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('./partials/head') %>
+</head>
+<body>
+  <%- include('./partials/nav') %>
+
+  <main class="error-page">
+    <div class="container" style="max-width:580px;">
+      <p class="error-code"><%= statusCode || 404 %></p>
+      <h1 class="section-heading" style="margin:12px 0 10px;"><%= heading || 'Page not found' %></h1>
+      <p style="color:var(--ink-soft);margin:0 0 28px;font-size:1.02rem;"><%= message || "The page you're looking for doesn't exist." %></p>
+      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+        <a href="/" class="btn btn-primary">Back to home</a>
+        <a href="/blog/add-new" class="btn btn-secondary">Write a story</a>
+      </div>
+    </div>
+  </main>
+
+  <%- include('./partials/footer') %>
+  <%- include('./partials/scripts') %>
+</body>
+</html>

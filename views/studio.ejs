@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('./partials/head') %>
+</head>
+<body>
+  <%- include('./partials/nav') %>
+
+  <main style="padding-bottom:80px;">
+    <div class="container">
+      <section class="page-hero" style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;">
+        <div>
+          <span class="badge-cat badge-accent">Creator Studio</span>
+          <h1 class="section-heading" style="margin-top:10px;">Welcome back, <%= user.fullName.split(' ')[0] %></h1>
+          <p class="section-subtitle">Manage your published stories, finish drafts, and revisit saved bookmarks.</p>
+        </div>
+        <a href="/blog/add-new" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New story
+        </a>
+      </section>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-label">Published</div>
+          <div class="stat-card-value"><%= stats.published %></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Total views</div>
+          <div class="stat-card-value"><%= stats.views %></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Total likes</div>
+          <div class="stat-card-value"><%= stats.likes %></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Comments</div>
+          <div class="stat-card-value"><%= stats.comments %></div>
+        </div>
+      </div>
+
+      <div class="studio-tabs">
+        <a href="/studio?tab=published" class="studio-tab <%= tab === 'published' ? 'active' : '' %>">Published (<%= stats.published %>)</a>
+        <a href="/studio?tab=drafts" class="studio-tab <%= tab === 'drafts' ? 'active' : '' %>">Drafts (<%= stats.drafts %>)</a>
+        <a href="/studio?tab=saved" class="studio-tab <%= tab === 'saved' ? 'active' : '' %>">Saved (<%= stats.saved %>)</a>
+      </div>
+
+      <%
+        const list = tab === 'drafts' ? draftBlogs : (tab === 'saved' ? savedBlogs : publishedBlogs);
+      %>
+
+      <% if (list.length === 0) { %>
+        <div class="empty-state">
+          <h3>
+            <% if (tab === 'drafts') { %>No drafts waiting<% } else if (tab === 'saved') { %>No saved stories yet<% } else { %>You haven't published a story yet<% } %>
+          </h3>
+          <p>
+            <% if (tab === 'saved') { %>Tap the bookmark icon on any story card to keep it handy here.<% } else { %>Open the Writing Studio to draft and publish your next story.<% } %>
+          </p>
+          <a href="<%= tab === 'saved' ? '/#feed' : '/blog/add-new' %>" class="btn btn-primary">
+            <%= tab === 'saved' ? 'Explore stories' : 'Write a story' %>
+          </a>
+        </div>
+      <% } else { %>
+        <div class="studio-list">
+          <% list.forEach(item => { %>
+            <div class="studio-row">
+              <% if (safeCoverImage(item.coverImageURL)) { %>
+                <img src="<%= safeCoverImage(item.coverImageURL) %>" alt="" class="studio-thumb">
+              <% } else { %>
+                <div class="studio-thumb" style="display:grid;place-items:center;font-weight:800;font-size:.75rem;color:var(--ink-muted);"><%= (item.category || 'POST').toUpperCase() %></div>
+              <% } %>
+
+              <div class="studio-info">
+                <h3 class="studio-title">
+                  <a href="/blog/<%= item._id %>"><%= item.title %></a>
+                </h3>
+                <div class="studio-meta">
+                  <span class="badge-cat"><%= item.category || 'Lifestyle' %></span>
+                  <span>Updated <%= timeAgo(item.updatedAt || item.createdAt) %></span>
+                  <% if (tab !== 'saved') { %>
+                    <span>· <%= item.views || 0 %> views</span>
+                    <span>· <%= item.likes ? item.likes.length : 0 %> likes</span>
+                  <% } else if (item.createdBy) { %>
+                    <span>· by <%= item.createdBy.fullName %></span>
+                  <% } %>
+                </div>
+              </div>
+
+              <div class="studio-actions">
+                <a href="/blog/<%= item._id %>" class="btn btn-secondary btn-sm">View</a>
+                <% if (tab === 'saved') { %>
+                  <button type="button" class="btn btn-ghost btn-sm" data-bookmark-blog="<%= item._id %>">Unsave</button>
+                <% } else { %>
+                  <a href="/blog/edit/<%= item._id %>" class="btn btn-secondary btn-sm">Edit</a>
+                  <form action="/blog/status/<%= item._id %>" method="post" style="margin:0;">
+                    <button type="submit" class="btn btn-ghost btn-sm">
+                      <%= tab === 'drafts' ? 'Publish' : 'Unpublish' %>
+                    </button>
+                  </form>
+                  <form action="/blog/delete/<%= item._id %>" method="post" style="margin:0;" data-confirm-title="Delete story?" data-confirm="This permanently deletes “<%= item.title %>” and its comments.">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                  </form>
+                <% } %>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </main>
+
+  <%- include('./partials/footer') %>
+  <%- include('./partials/scripts') %>
+</body>
+</html>

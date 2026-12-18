@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('./partials/head') %>
+</head>
+<body>
+  <%- include('./partials/nav') %>
+
+  <main style="padding:40px 0 80px;">
+    <div class="container">
+      <section class="profile-banner">
+        <img src="<%= safeAvatar(author.profileImageUrl) %>" alt="<%= author.fullName %>" class="profile-avatar-lg" onerror="this.src='/images/default.png'">
+        <div style="flex:1;min-width:240px;">
+          <span class="badge-cat badge-accent">Author</span>
+          <h1 class="section-heading" style="margin-top:8px;"><%= author.fullName %></h1>
+          <p style="margin:6px 0 12px;color:var(--ink-soft);max-width:560px;"><%= author.bio || 'Independent writer sharing perspectives on Blogify.' %></p>
+          <div style="display:flex;flex-wrap:wrap;gap:18px;font-size:.86rem;color:var(--ink-muted);font-weight:600;">
+            <span><strong style="color:var(--ink);"><%= blogs.length %></strong> stories</span>
+            <span><strong style="color:var(--ink);"><%= totalViews %></strong> total views</span>
+            <span><strong style="color:var(--ink);"><%= totalLikes %></strong> likes</span>
+            <span>Joined <%= formatDate(author.createdAt) %></span>
+            <% if (author.website) { %>
+              <a href="<%= author.website %>" target="_blank" rel="noopener noreferrer" style="color:var(--ink);text-decoration:underline;">Website ↗</a>
+            <% } %>
+          </div>
+        </div>
+        <% if (isOwner) { %>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="/user/settings" class="btn btn-secondary btn-sm">Edit profile</a>
+            <a href="/blog/add-new" class="btn btn-primary btn-sm">Write story</a>
+          </div>
+        <% } %>
+      </section>
+
+      <h2 class="section-heading" style="font-size:1.65rem;margin-bottom:22px;">Published stories</h2>
+
+      <% if (blogs.length === 0) { %>
+        <div class="empty-state">
+          <h3>No published stories yet</h3>
+          <p><%= author.fullName %> hasn't published a public story yet.</p>
+          <% if (isOwner) { %>
+            <a href="/blog/add-new" class="btn btn-primary">Write your first story</a>
+          <% } %>
+        </div>
+      <% } else { %>
+        <div class="blog-grid">
+          <% blogs.forEach(blog => {
+            const isSaved = bookmarkedSet.has(blog._id.toString());
+          %>
+            <article class="blog-card">
+              <a href="/blog/<%= blog._id %>" class="card-media">
+                <% if (safeCoverImage(blog.coverImageURL)) { %>
+                  <img src="<%= safeCoverImage(blog.coverImageURL) %>" alt="<%= blog.title %>" loading="lazy">
+                <% } else { %>
+                  <div class="cover-fallback"><span class="cover-fallback-label"><%= (blog.category || 'STORY').toUpperCase() %></span></div>
+                <% } %>
+                <span class="card-media-badge"><%= blog.category || 'Lifestyle' %></span>
+                <button type="button" class="card-save-btn <%= isSaved ? 'active' : '' %>" data-bookmark-blog="<%= blog._id %>" aria-label="Save story">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="<%= isSaved ? 'currentColor' : 'none' %>" stroke="currentColor" stroke-width="2.2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                </button>
+              </a>
+              <div class="card-body">
+                <div class="card-meta-top">
+                  <span><%= formatDate(blog.createdAt) %></span>
+                  <span>·</span>
+                  <span><%= blog.views || 0 %> views</span>
+                </div>
+                <h3 class="card-title"><a href="/blog/<%= blog._id %>"><%= blog.title %></a></h3>
+                <p class="card-excerpt"><%= blog.excerpt || generateExcerpt(blog.body, 128) %></p>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </main>
+
+  <%- include('./partials/footer') %>
+  <%- include('./partials/scripts') %>
+</body>
+</html>

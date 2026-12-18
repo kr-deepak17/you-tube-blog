@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('./partials/head') %>
+</head>
+<body>
+  <%- include('./partials/nav') %>
+
+  <main style="padding:40px 0 80px;">
+    <div class="container" style="max-width:720px;">
+      <div style="margin-bottom:24px;">
+        <span class="badge-cat badge-accent">Account</span>
+        <h1 class="section-heading" style="margin-top:8px;">Profile settings</h1>
+        <p class="section-subtitle">Customize how readers see you across your stories and comments.</p>
+      </div>
+
+      <% if (locals.error) { %>
+        <div class="alert alert-error"><%= locals.error %></div>
+      <% } %>
+      <% if (locals.success) { %>
+        <div class="alert alert-success"><%= locals.success %></div>
+      <% } %>
+
+      <form action="/user/settings" method="post" enctype="multipart/form-data" class="editor-card">
+        <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:28px;padding-bottom:24px;border-bottom:1px solid var(--border);">
+          <img id="avatarLivePreview" src="<%= safeAvatar(profile.profileImageUrl) %>" alt="<%= profile.fullName %>" class="profile-avatar-lg" style="width:84px;height:84px;" onerror="this.src='/images/default.png'">
+          <div>
+            <label for="avatarFileInput" class="btn btn-secondary btn-sm" style="cursor:pointer;">Upload new avatar</label>
+            <input type="file" id="avatarFileInput" name="avatar" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+            <p style="margin:6px 0 0;font-size:.8rem;color:var(--ink-muted);">JPEG, PNG, WebP, or GIF · Max 5 MB</p>
+          </div>
+        </div>
+
+        <div class="auth-field">
+          <label for="fullName" class="field-label">Full name</label>
+          <input type="text" id="fullName" name="fullName" class="form-control" value="<%= profile.fullName %>" required>
+        </div>
+
+        <div class="auth-field">
+          <label for="emailReadonly" class="field-label">Email address</label>
+          <input type="email" id="emailReadonly" class="form-control" value="<%= profile.email %>" disabled style="opacity:0.7;">
+        </div>
+
+        <div class="auth-field">
+          <label for="bioInput" class="field-label">Short bio</label>
+          <textarea id="bioInput" name="bio" class="form-control" maxlength="280" placeholder="Tell readers what you write about…"><%= profile.bio || '' %></textarea>
+        </div>
+
+        <div class="auth-field">
+          <label for="websiteInput" class="field-label">Website or social link</label>
+          <input type="text" id="websiteInput" name="website" class="form-control" placeholder="https://your-site.com" value="<%= profile.website || '' %>">
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;">
+          <a href="/user/<%= profile._id %>" class="btn btn-ghost">View public profile</a>
+          <button type="submit" class="btn btn-primary">Save changes</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <%- include('./partials/footer') %>
+  <%- include('./partials/scripts') %>
+</body>
+</html>

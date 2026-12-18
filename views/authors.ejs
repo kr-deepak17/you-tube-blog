@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('./partials/head') %>
+</head>
+<body>
+  <%- include('./partials/nav') %>
+
+  <main>
+    <div class="container">
+      <section class="page-hero">
+        <span class="badge-cat badge-accent">Community</span>
+        <h1 class="section-heading" style="margin-top:10px;">Authors & voices</h1>
+        <p class="section-subtitle">Explore every writer contributing stories, essays, and deep-dives on Blogify.</p>
+      </section>
+
+      <% if (authors.length === 0) { %>
+        <div class="empty-state" style="margin-bottom:72px;">
+          <h3>No writers yet</h3>
+          <p>Be the first to claim your author profile and start publishing.</p>
+          <a href="/user/signup" class="btn btn-primary">Create account</a>
+        </div>
+      <% } else { %>
+        <div class="authors-grid">
+          <% authors.forEach(a => { %>
+            <a href="/user/<%= a._id %>" class="author-card">
+              <div class="author-card-head">
+                <img src="<%= safeAvatar(a.profileImageUrl) %>" alt="<%= a.fullName %>" onerror="this.src='/images/default.png'">
+                <div>
+                  <h2 class="author-card-name"><%= a.fullName %></h2>
+                  <span style="font-size:.82rem;color:var(--ink-muted);">Joined <%= formatDate(a.createdAt) %></span>
+                </div>
+              </div>
+              <p style="margin:0;color:var(--ink-soft);font-size:.92rem;flex:1;">
+                <%= a.bio || 'Contributor on Blogify writing fresh stories and guides.' %>
+              </p>
+              <div style="display:flex;gap:16px;padding-top:14px;border-top:1px solid var(--border);font-size:.82rem;font-weight:700;color:var(--ink-muted);">
+                <span><strong style="color:var(--ink);"><%= a.postsCount %></strong> stories</span>
+                <span><strong style="color:var(--ink);"><%= a.totalViews %></strong> views</span>
+                <span><strong style="color:var(--ink);"><%= a.totalLikes %></strong> likes</span>
+              </div>
+            </a>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </main>
+
+  <%- include('./partials/footer') %>
+  <%- include('./partials/scripts') %>
+</body>
+</html>

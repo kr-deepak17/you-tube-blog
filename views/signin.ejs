@@ -1,41 +1,69 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('./partials/head') %>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>signin</title>
+  <%- include('./partials/head') %>
 </head>
 <body>
-    <%- include('./partials/nav') %>
+  <%- include('./partials/nav') %>
 
-    <div class="container mt-4">
-        
-        <form action ="/user/signin" method="post">
+  <main class="auth-page">
+    <div class="container">
+      <div class="auth-split">
+        <div class="auth-form-side">
+          <span class="badge-cat badge-accent" style="width:fit-content;margin-bottom:14px;">Welcome back</span>
+          <h1 class="auth-title">Log in to Blogify</h1>
+          <p class="auth-sub">Continue writing, manage drafts, and join the conversation.</p>
 
-           
+          <% if (locals.error) { %>
+            <div class="alert alert-error"><%= locals.error %></div>
+          <% } %>
 
-            <div class="mb-3">
-                <label for="exampleInputEmail1" class="form-label">Email address</label>
-                <input type="email" name="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp">
-                <div id="emailHelp" class="form-text">We'll never share your email with anyone else.</div>
+          <form action="/user/signin" method="post">
+            <input type="hidden" name="next" value="<%= typeof next !== 'undefined' ? next : '/' %>">
+
+            <div class="auth-field">
+              <label for="signinEmail" class="field-label">Email address</label>
+              <input type="email" id="signinEmail" name="email" class="form-control" placeholder="you@example.com" required autofocus>
             </div>
 
-            
-
-            <div class="mb-3">
-                <label for="exampleInputPassword1" class="form-label">Password</label>
-                <input type="password" name="password"  class="form-control" id="exampleInputPassword1">
+            <div class="auth-field">
+              <label for="signinPassword" class="field-label">Password</label>
+              <div class="password-wrap">
+                <input type="password" id="signinPassword" name="password" class="form-control" placeholder="Enter your password" required>
+                <button type="button" class="password-toggle" data-toggle-password>Show</button>
+              </div>
             </div>
 
-            
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:8px;">Log in</button>
+          </form>
 
-            <button type="submit" class="btn btn-primary">Submit</button>
-        </form>
+          <p style="margin:22px 0 0;font-size:.92rem;color:var(--ink-soft);text-align:center;">
+            New to Blogify? <a href="/user/signup" style="color:var(--ink);font-weight:700;text-decoration:underline;">Create an account</a>
+          </p>
+        </div>
 
+        <div class="auth-showcase">
+          <div style="display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.12em;font-size:.82rem;opacity:.85;">
+            <span style="width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block;"></span>
+            EDITORIAL STUDIO
+          </div>
+
+          <div style="margin:40px 0;">
+            <h2 class="auth-showcase-title">Create more.<br><span>Edit less.</span><br>Publish boldly.</h2>
+            <p style="margin:0;color:rgba(255,255,255,0.72);font-size:.98rem;max-width:340px;">Distraction-free Markdown editor, live previews, threaded comments, and your own creator dashboard.</p>
+          </div>
+
+          <div class="auth-preview-card">
+            <span style="display:inline-block;padding:4px 10px;border-radius:99px;background:var(--accent-highlight);color:var(--accent-ink);font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;">Live feature</span>
+            <div style="font-weight:700;font-size:1.05rem;margin-bottom:4px;">Instant ⌘K Command Search</div>
+            <div style="font-size:.84rem;color:rgba(255,255,255,0.68);">Jump across stories, categories, tags, and authors without lifting your hands off the keyboard.</div>
+          </div>
+        </div>
+      </div>
     </div>
+  </main>
 
-
-    <%- include('./partials/scripts') %>
+  <%- include('./partials/footer') %>
+  <%- include('./partials/scripts') %>
 </body>
 </html>

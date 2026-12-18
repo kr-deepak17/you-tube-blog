@@ -1,52 +1,277 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('./partials/head') %>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blog page</title>
+  <%- include('./partials/head') %>
 </head>
 <body>
-    <%- include('./partials/nav') %>
-    <div class="container mt-4">
-    <h1> <%= blog.title %> </h1>
-    <img src="<%= blog.coverImageURL %>" width="700px">
-    <pre class="mt-3"> <%= blog.body %></pre>
-    </div>
-    <div class="container mt-4">
-        <img src="<%= blog.createdBy.profileImageUrl %>" width="50px"> <%= blog.createdBy.fullName %>
-    </div>
-    <div class="container mt-3">
-        <h1>comments (<%= comments.length %>)</h1>
-        <% if (locals.user) { %>
-                <form action ="/blog/comment/<%= blog._id %>" method="post">
+  <div class="reading-progress" aria-hidden="true"></div>
+  <%- include('./partials/nav') %>
 
-            
+  <main class="article-page">
+    <div class="container">
+      <header class="article-header">
+        <div class="breadcrumb">
+          <a href="/">Discover</a>
+          <span>/</span>
+          <a href="/?category=<%= encodeURIComponent(blog.category || 'Lifestyle') %>#feed"><%= blog.category || 'Lifestyle' %></a>
+          <% if (blog.status === 'draft') { %>
+            <span>/</span>
+            <span class="badge-cat badge-accent">Draft Preview</span>
+          <% } %>
+        </div>
 
-                <div class="mb-3">
-                    
-                    <input type="text" name="content" class="form-control" placeholder="enter your comment">
-                </div>
-                <button class="btn btn-sm btn-secondary" type="submit">add comment </button>
-                
-                </form>
-         
+        <div class="card-badge-row">
+          <a href="/?category=<%= encodeURIComponent(blog.category || 'Lifestyle') %>#feed" class="badge-cat badge-accent"><%= blog.category || 'Lifestyle' %></a>
+          <span style="font-size:.86rem;color:var(--ink-muted);font-weight:500;">
+            <%= formatDate(blog.createdAt) %> · <%= readingTime %> min read · <%= blog.views || 1 %> views
+          </span>
+        </div>
+
+        <h1 class="article-title"><%= blog.title %></h1>
+
+        <% if (blog.excerpt) { %>
+          <p class="article-lead"><%= blog.excerpt %></p>
         <% } %>
-        <div class="mt-3">
-                    <% comments.forEach(comment => { %>
-                        <div>
-                            <img src="<%= comment.createdBy.profileImageUrl %>" width="50px"> <%= comment.createdBy.fullName %>
-                            <pre><%= comment.content %></pre>
 
-                        </div>
-                     
-                    <% }) %>
+        <div class="article-meta-bar">
+          <a href="<%= blog.createdBy ? '/user/' + blog.createdBy._id : '#' %>" class="article-author-block">
+            <img src="<%= safeAvatar(blog.createdBy && blog.createdBy.profileImageUrl) %>" alt="<%= blog.createdBy ? blog.createdBy.fullName : 'Author' %>" class="article-author-avatar" onerror="this.src='/images/default.png'">
+            <div>
+              <span class="article-author-name"><%= blog.createdBy ? blog.createdBy.fullName : 'Unknown Author' %></span>
+              <span class="article-author-sub">Published <%= timeAgo(blog.createdAt) %></span>
+            </div>
+          </a>
+
+          <div class="article-actions-inline">
+            <button type="button" class="btn btn-secondary btn-sm" data-copy-link>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              Share
+            </button>
+            <% if (isOwner || isAdmin) { %>
+              <a href="/blog/edit/<%= blog._id %>" class="btn btn-secondary btn-sm">Edit</a>
+              <form action="/blog/delete/<%= blog._id %>" method="post" style="margin:0;" data-confirm-title="Delete this story?" data-confirm="This will permanently delete the story and all its comments.">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            <% } %>
+          </div>
+        </div>
+      </header>
+
+      <% if (safeCoverImage(blog.coverImageURL)) { %>
+        <figure class="article-cover-wrap">
+          <img src="<%= safeCoverImage(blog.coverImageURL) %>" alt="<%= blog.title %>" data-zoom-img>
+        </figure>
+      <% } %>
+
+      <!-- 3-Column Editorial Reader -->
+      <div class="reader-layout">
+        <!-- Left Sticky Utility Rail -->
+        <aside class="reader-rail" aria-label="Story actions">
+          <button type="button" class="rail-btn <%= isLiked ? 'liked' : '' %>" data-like-blog="<%= blog._id %>" title="Like story" aria-label="Like story">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="<%= isLiked ? 'currentColor' : 'none' %>" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+          <span class="rail-count" data-like-count="<%= blog._id %>"><%= likesCount %></span>
+
+          <a href="#comments" class="rail-btn" title="Jump to comments" aria-label="Comments">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </a>
+          <span class="rail-count"><%= totalComments %></span>
+
+          <button type="button" class="rail-btn <%= isBookmarked ? 'active' : '' %>" data-bookmark-blog="<%= blog._id %>" title="Bookmark story" aria-label="Bookmark story">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="<%= isBookmarked ? 'currentColor' : 'none' %>" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+
+          <div class="rail-divider"></div>
+
+          <button type="button" class="rail-btn" data-font-dec title="Smaller text" aria-label="Decrease text size" style="font-weight:800;font-size:.82rem;">A-</button>
+          <button type="button" class="rail-btn" data-font-inc title="Larger text" aria-label="Increase text size" style="font-weight:800;font-size:.9rem;">A+</button>
+          <button type="button" class="rail-btn" data-toggle-focus title="Focus reading mode" aria-label="Toggle focus mode">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </aside>
+
+        <!-- Main Article Prose -->
+        <div>
+          <article class="article-prose">
+            <%- renderedBody %>
+          </article>
+
+          <% if (blog.tags && blog.tags.length > 0) { %>
+            <div class="article-tags">
+              <% blog.tags.forEach(tag => { %>
+                <a href="/?tag=<%= encodeURIComponent(tag) %>#feed" class="tag-chip">#<%= tag %></a>
+              <% }) %>
+            </div>
+          <% } %>
+
+          <!-- Author Bio Card -->
+          <% if (blog.createdBy) { %>
+            <div class="author-bio-card">
+              <img src="<%= safeAvatar(blog.createdBy.profileImageUrl) %>" alt="<%= blog.createdBy.fullName %>" onerror="this.src='/images/default.png'">
+              <div class="author-bio-info">
+                <span class="author-bio-label">Written by</span>
+                <h3 class="author-bio-name">
+                  <a href="/user/<%= blog.createdBy._id %>"><%= blog.createdBy.fullName %></a>
+                </h3>
+                <p class="author-bio-text"><%= blog.createdBy.bio || 'Contributor on Blogify sharing stories, ideas, and practical guides.' %></p>
+              </div>
+              <a href="/user/<%= blog.createdBy._id %>" class="btn btn-secondary btn-sm">View profile</a>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Right Sticky Table of Contents -->
+        <aside class="reader-toc" aria-label="Table of contents">
+          <h4 class="toc-heading">On this page</h4>
+          <% if (toc && toc.length > 0) { %>
+            <ul class="toc-list">
+              <% toc.forEach(item => { %>
+                <li>
+                  <a href="#<%= item.id %>" class="toc-link level-<%= item.level %>"><%= item.text %></a>
+                </li>
+              <% }) %>
+            </ul>
+          <% } else { %>
+            <p style="font-size:.82rem;color:var(--ink-muted);margin:0;">Read time: <%= readingTime %> min · Use A-/A+ on the left rail to tune reading size.</p>
+          <% } %>
+        </aside>
+      </div>
+
+      <!-- Comments / Discussion -->
+      <section class="comments-section" id="comments">
+        <div class="comments-header">
+          <h2 class="comments-title">Discussion (<%= totalComments %>)</h2>
+        </div>
+
+        <% if (locals.user) { %>
+          <form action="/blog/comment/<%= blog._id %>" method="post" class="comment-composer">
+            <textarea name="content" placeholder="Share a thoughtful reply, question, or takeaway…" maxlength="1500" required></textarea>
+            <div class="comment-composer-foot">
+              <span class="story-author-mini" style="font-size:.82rem;color:var(--ink-muted);">
+                <img src="<%= safeAvatar(user.profileImageURL) %>" alt="" style="width:24px;height:24px;border-radius:50%;object-fit:cover;" onerror="this.src='/images/default.png'">
+                Commenting as <strong style="color:var(--ink);"><%= user.fullName %></strong>
+              </span>
+              <button type="submit" class="btn btn-primary btn-sm">Post comment</button>
+            </div>
+          </form>
+        <% } else { %>
+          <div class="comment-composer" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+            <span style="color:var(--ink-soft);font-size:.94rem;">Log in to join the conversation and leave a comment.</span>
+            <a href="/user/signin?next=<%= encodeURIComponent('/blog/' + blog._id + '#comments') %>" class="btn btn-primary btn-sm">Log in to comment</a>
+          </div>
+        <% } %>
+
+        <% if (topComments.length === 0) { %>
+          <div class="empty-state" style="padding:36px 24px;">
+            <p style="margin:0;">No comments yet. Start the discussion above.</p>
+          </div>
+        <% } else { %>
+          <% topComments.forEach(comment => {
+            const cId = comment._id.toString();
+            const cLikes = comment.likes ? comment.likes.map(l => l.toString()) : [];
+            const cLiked = locals.user && cLikes.includes(locals.user._id);
+            const canDelete = locals.user && ((comment.createdBy && comment.createdBy._id.toString() === locals.user._id) || isOwner || isAdmin);
+            const replies = repliesMap.get(cId) || [];
+          %>
+            <div class="comment-card">
+              <div class="comment-top">
+                <a href="<%= comment.createdBy ? '/user/' + comment.createdBy._id : '#' %>" class="comment-author">
+                  <img src="<%= safeAvatar(comment.createdBy && comment.createdBy.profileImageUrl) %>" alt="" onerror="this.src='/images/default.png'">
+                  <div>
+                    <span class="comment-author-name"><%= comment.createdBy ? comment.createdBy.fullName : 'Former reader' %></span>
+                    <div class="comment-time"><%= timeAgo(comment.createdAt) %></div>
+                  </div>
+                </a>
+                <% if (canDelete) { %>
+                  <form action="/blog/comment/delete/<%= comment._id %>" method="post" style="margin:0;" data-confirm-title="Delete comment?" data-confirm="This will remove the comment and any replies.">
+                    <button type="submit" class="comment-action-btn delete">Delete</button>
+                  </form>
+                <% } %>
+              </div>
+
+              <p class="comment-text"><%= comment.content %></p>
+
+              <div class="comment-actions">
+                <button type="button" class="comment-action-btn <%= cLiked ? 'liked' : '' %>" data-like-comment="<%= comment._id %>">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  <span><%= cLikes.length %></span>
+                </button>
+                <% if (locals.user) { %>
+                  <button type="button" class="comment-action-btn" data-reply-toggle="reply-<%= comment._id %>">Reply</button>
+                <% } %>
+              </div>
+
+              <% if (locals.user) { %>
+                <form action="/blog/comment/<%= blog._id %>" method="post" class="reply-form" id="reply-<%= comment._id %>">
+                  <input type="hidden" name="parentId" value="<%= comment._id %>">
+                  <input type="text" name="content" placeholder="Write a reply…" maxlength="1500" required>
+                  <button type="submit" class="btn btn-primary btn-sm">Reply</button>
+                </form>
+              <% } %>
+
+              <% if (replies.length > 0) { %>
+                <div class="comment-replies">
+                  <% replies.forEach(reply => {
+                    const canDeleteReply = locals.user && ((reply.createdBy && reply.createdBy._id.toString() === locals.user._id) || isOwner || isAdmin);
+                  %>
+                    <div class="reply-card">
+                      <div class="comment-top" style="margin-bottom:6px;">
+                        <a href="<%= reply.createdBy ? '/user/' + reply.createdBy._id : '#' %>" class="comment-author">
+                          <img src="<%= safeAvatar(reply.createdBy && reply.createdBy.profileImageUrl) %>" alt="" style="width:26px;height:26px;" onerror="this.src='/images/default.png'">
+                          <span class="comment-author-name" style="font-size:.86rem;"><%= reply.createdBy ? reply.createdBy.fullName : 'Former reader' %></span>
+                          <span class="comment-time">· <%= timeAgo(reply.createdAt) %></span>
+                        </a>
+                        <% if (canDeleteReply) { %>
+                          <form action="/blog/comment/delete/<%= reply._id %>" method="post" style="margin:0;">
+                            <button type="submit" class="comment-action-btn delete">Delete</button>
+                          </form>
+                        <% } %>
+                      </div>
+                      <p class="comment-text" style="margin:0;font-size:.9rem;"><%= reply.content %></p>
+                    </div>
+                  <% }) %>
                 </div>
-       
-        
+              <% } %>
+            </div>
+          <% }) %>
+        <% } %>
+      </section>
+
+      <!-- Related Stories -->
+      <% if (related && related.length > 0) { %>
+        <section class="related-section">
+          <h2 class="section-heading" style="margin-bottom:24px;">Keep reading</h2>
+          <div class="blog-grid">
+            <% related.forEach(item => { %>
+              <article class="blog-card">
+                <a href="/blog/<%= item._id %>" class="card-media">
+                  <% if (safeCoverImage(item.coverImageURL)) { %>
+                    <img src="<%= safeCoverImage(item.coverImageURL) %>" alt="<%= item.title %>" loading="lazy">
+                  <% } else { %>
+                    <div class="cover-fallback"><span class="cover-fallback-label"><%= (item.category || 'STORY').toUpperCase() %></span></div>
+                  <% } %>
+                  <span class="card-media-badge"><%= item.category || 'Lifestyle' %></span>
+                </a>
+                <div class="card-body">
+                  <h3 class="card-title"><a href="/blog/<%= item._id %>"><%= item.title %></a></h3>
+                  <p class="card-excerpt"><%= item.excerpt || generateExcerpt(item.body, 110) %></p>
+                  <div class="card-footer">
+                    <span class="author-chip">
+                      <img src="<%= safeAvatar(item.createdBy && item.createdBy.profileImageUrl) %>" alt="" onerror="this.src='/images/default.png'">
+                      <span><%= item.createdBy ? item.createdBy.fullName : 'Unknown Author' %></span>
+                    </span>
+                    <span class="card-counters"><%= timeAgo(item.createdAt) %></span>
+                  </div>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        </section>
+      <% } %>
     </div>
+  </main>
 
-    <%- include('./partials/scripts') %>
-
+  <%- include('./partials/footer') %>
+  <%- include('./partials/scripts') %>
 </body>
 </html>

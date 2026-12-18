@@ -1,45 +1,80 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('./partials/head') %>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>signup</title>
+  <%- include('./partials/head') %>
 </head>
 <body>
-    <%- include('./partials/nav') %>
+  <%- include('./partials/nav') %>
 
-    <div class="container mt-4">
-        
-        <form action ="/user/signup" method="post">
+  <main class="auth-page">
+    <div class="container">
+      <div class="auth-split">
+        <div class="auth-form-side">
+          <span class="badge-cat badge-accent" style="width:fit-content;margin-bottom:14px;">Free account</span>
+          <h1 class="auth-title">Join Blogify</h1>
+          <p class="auth-sub">Start publishing stories and saving favorites in under a minute.</p>
 
-             <div class="mb-3">
-                <label for="fullName" class="form-label">Full Name</label>
-                <input type="text" name="fullName" class="form-control" id="name" aria-describedby="fullName">
-                <div id="fullName"  class="form-text">Enter your full name.</div>
+          <% if (locals.error) { %>
+            <div class="alert alert-error"><%= locals.error %></div>
+          <% } %>
+
+          <form action="/user/signup" method="post">
+            <input type="hidden" name="next" value="<%= typeof next !== 'undefined' ? next : '/' %>">
+
+            <div class="auth-field">
+              <label for="signupName" class="field-label">Full name</label>
+              <input type="text" id="signupName" name="fullName" class="form-control" placeholder="Alex Rivera" value="<%= (typeof values !== 'undefined' && values.fullName) ? values.fullName : '' %>" required autofocus>
             </div>
 
-            <div class="mb-3">
-                <label for="exampleInputEmail1" class="form-label">Email address</label>
-                <input type="email" name="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp">
-                <div id="emailHelp" class="form-text">We'll never share your email with anyone else.</div>
+            <div class="auth-field">
+              <label for="signupEmail" class="field-label">Email address</label>
+              <input type="email" id="signupEmail" name="email" class="form-control" placeholder="alex@example.com" value="<%= (typeof values !== 'undefined' && values.email) ? values.email : '' %>" required>
             </div>
 
-            
-
-            <div class="mb-3">
-                <label for="exampleInputPassword1" class="form-label">Password</label>
-                <input type="password" name="password"  class="form-control" id="exampleInputPassword1">
+            <div class="auth-field">
+              <label for="signupPassword" class="field-label">Password</label>
+              <div class="password-wrap">
+                <input type="password" id="signupPassword" name="password" class="form-control" placeholder="At least 6 characters" minlength="6" required>
+                <button type="button" class="password-toggle" data-toggle-password>Show</button>
+              </div>
             </div>
 
-            
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:8px;">Create account</button>
+          </form>
 
-            <button type="submit" class="btn btn-primary">Submit</button>
-        </form>
+          <p style="margin:22px 0 0;font-size:.92rem;color:var(--ink-soft);text-align:center;">
+            Already have an account? <a href="/user/signin" style="color:var(--ink);font-weight:700;text-decoration:underline;">Log in</a>
+          </p>
+        </div>
 
+        <div class="auth-showcase">
+          <div style="display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.12em;font-size:.82rem;opacity:.85;">
+            <span style="width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block;"></span>
+            FOR INDEPENDENT WRITERS
+          </div>
+
+          <div style="margin:40px 0;">
+            <h2 class="auth-showcase-title">Your ideas deserve <span>better</span> than plain text.</h2>
+            <p style="margin:0;color:rgba(255,255,255,0.72);font-size:.98rem;max-width:340px;">Customize your profile, upload covers, organize tags, track views & likes, and grow your readership.</p>
+          </div>
+
+          <div class="auth-preview-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:.95rem;">What's included free</strong>
+              <span style="color:var(--accent-highlight);font-weight:800;font-size:.84rem;">$0 / forever</span>
+            </div>
+            <div style="font-size:.84rem;color:rgba(255,255,255,0.75);line-height:1.8;">
+              ✓ Split-pane Markdown studio & drafts<br>
+              ✓ Custom cover uploads & public profile<br>
+              ✓ Likes, bookmarks & threaded comments
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+  </main>
 
-
-    <%- include('./partials/scripts') %>
+  <%- include('./partials/footer') %>
+  <%- include('./partials/scripts') %>
 </body>
 </html>
